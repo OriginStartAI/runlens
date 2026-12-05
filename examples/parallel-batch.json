@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "id": "demo-batch",
+  "name": "Invoice batch · uncertain cost",
+  "synthetic": true,
+  "description": "Two parallel extraction tasks inside a batch. One produces an invalid total. Missing direct costs are deliberately left unknown.",
+  "events": [
+    {
+      "id": "batch",
+      "name": "Process a fictional invoice batch",
+      "type": "decision",
+      "status": "success",
+      "start_ms": 0,
+      "duration_ms": 6000,
+      "cost_usd": 0,
+      "input": {
+        "files": [
+          "sample-a.pdf",
+          "sample-b.pdf"
+        ]
+      },
+      "output": {
+        "processed": 2
+      }
+    },
+    {
+      "id": "a",
+      "parent_id": "batch",
+      "name": "Extract sample A",
+      "type": "model",
+      "status": "success",
+      "start_ms": 100,
+      "duration_ms": 3200,
+      "cost_usd": 0.0021,
+      "tokens": {
+        "input": 600,
+        "output": 210
+      },
+      "input": {
+        "file": "sample-a.pdf",
+        "api_key": "[REDACTED]"
+      },
+      "output": {
+        "subtotal": 80,
+        "tax": 16,
+        "total": 96,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "b",
+      "parent_id": "batch",
+      "name": "Extract sample B",
+      "type": "model",
+      "status": "success",
+      "start_ms": 150,
+      "duration_ms": 4700,
+      "tokens": {
+        "input": 1200,
+        "output": 240
+      },
+      "input": {
+        "file": "sample-b.pdf",
+        "contact": "[REDACTED_EMAIL]"
+      },
+      "output": {
+        "subtotal": 100,
+        "tax": 20,
+        "total": 110,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": "verify-a",
+      "parent_id": "batch",
+      "name": "Verify sample A totals",
+      "type": "check",
+      "status": "success",
+      "start_ms": 3400,
+      "duration_ms": 50,
+      "cost_usd": 0,
+      "input": {
+        "subtotal": 80,
+        "tax": 16,
+        "total": 96
+      },
+      "output": {
+        "balanced": true
+      }
+    },
+    {
+      "id": "verify-b",
+      "parent_id": "batch",
+      "name": "Verify sample B totals",
+      "type": "check",
+      "status": "error",
+      "start_ms": 4900,
+      "duration_ms": 50,
+      "cost_usd": 0,
+      "input": {
+        "subtotal": 100,
+        "tax": 20,
+        "total": 110
+      },
+      "error": {
+        "code": "TOTAL_MISMATCH",
+        "message": "Subtotal 100 + tax 20 equals 120, not the recorded total 110."
+      },
+      "output": {
+        "balanced": false,
+        "expected_total": 120
+      }
+    },
+    {
+      "id": "review",
+      "name": "Queue manual review",
+      "type": "handoff",
+      "status": "running",
+      "start_ms": 6050,
+      "duration_ms": 0,
+      "input": {
+        "file": "sample-b.pdf"
+      },
+      "output": {
+        "awaiting": "A human must verify the original invoice."
+      }
+    }
+  ]
+}

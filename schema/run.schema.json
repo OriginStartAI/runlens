@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://originstartai.github.io/runlens/schema/run.schema.json",
+  "title": "RunLens v1 run",
+  "description": "Portable execution record. Cross-event ID uniqueness, reference resolution, parent-cycle detection and total import limits are additionally enforced by the importer.",
+  "type": "object",
+  "required": ["version", "id", "name", "events"],
+  "properties": {
+    "version": {"const": 1},
+    "id": {"$ref": "#/$defs/name"},
+    "name": {"$ref": "#/$defs/name"},
+    "description": {"type": "string"},
+    "synthetic": {"type": "boolean"},
+    "events": {"type": "array", "minItems": 1, "maxItems": 5000, "items": {"$ref": "#/$defs/event"}}
+  },
+  "$defs": {
+    "name": {"type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S"},
+    "nonnegative": {"type": "number", "minimum": 0},
+    "tokens": {
+      "type": "object",
+      "properties": {
+        "input": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "output": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "cached": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["id", "name", "type", "status", "start_ms", "duration_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/name"},
+        "name": {"$ref": "#/$defs/name"},
+        "type": {"enum": ["tool", "model", "decision", "check", "handoff"]},
+        "status": {"enum": ["success", "error", "running", "skipped"]},
+        "start_ms": {"$ref": "#/$defs/nonnegative"},
+        "duration_ms": {"$ref": "#/$defs/nonnegative"},
+        "cost_usd": {"$ref": "#/$defs/nonnegative"},
+        "tokens": {"$ref": "#/$defs/tokens"},
+        "parent_id": {"$ref": "#/$defs/name"},
+        "retry_of": {"$ref": "#/$defs/name"},
+        "attempt": {"type": "integer", "minimum": 1},
+        "input": {},
+        "output": {},
+        "error": {},
+        "model": {}
+      }
+    }
+  }
+}

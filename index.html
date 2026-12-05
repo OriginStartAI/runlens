@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Replay agent traces locally. Find failed steps, inspect inputs and outputs, compare runs, and understand recorded costs. No account or API key required.">
+  <meta name="theme-color" content="#473dcc"><title>RunLens — inspect what your agent actually did</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to workbench</a>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="RunLens home"><img src="assets/mark.svg" width="30" height="30" alt=""><span>RunLens</span><span class="version">v0.1</span></a>
+  <div class="topnote"><span class="local-dot"></span> Local trace inspection <span class="note-divider">/</span> No uploads</div>
+  <div class="top-actions"><a href="docs/trace-format.md" target="_blank" rel="noopener">Trace format</a><a href="https://github.com/OriginStartAI/runlens" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a><button id="import" class="button primary">Import trace</button><input id="file" type="file" accept=".json,.jsonl,application/json" hidden multiple></div>
+</header>
+<div class="workspace">
+  <aside class="library" aria-label="Run library">
+    <div class="library-title"><h2>Workspace</h2><span id="run-count" class="count"></span></div>
+    <p class="library-hint">An execution record.<br>A clearer next step.</p>
+    <div id="runs" class="run-list"></div>
+    <div class="library-bottom"><p class="privacy-title">Your trace stays here.</p><p>Files are processed in this tab. Reload to clear imported runs.</p><a href="docs/privacy.md" target="_blank" rel="noopener">Privacy &amp; redaction ↗</a></div>
+  </aside>
+  <main id="main" class="main" tabindex="-1">
+    <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+    <section class="run-header" aria-labelledby="run-title">
+      <div class="run-heading"><div><div class="breadcrumb">Execution workbench <span>/</span> <span id="run-id"></span></div><h1 id="run-title"></h1></div><span id="demo-label" class="demo-label">Synthetic demo</span></div>
+      <p id="run-description" class="description"></p>
+      <div class="metrics" id="metrics"></div>
+    </section>
+    <section class="comparison" aria-label="Run comparison"><label for="compare">Compare with</label><select id="compare"><option value="">Choose another run</option></select><div id="comparison-result"></div></section>
+    <div class="split-view">
+      <section class="execution" aria-labelledby="timeline-title">
+        <div class="section-heading"><h2 id="timeline-title">Execution timeline</h2><span id="visible-count" class="muted"></span></div>
+        <div class="playback"><button id="play" class="button play" aria-label="Play recorded timeline">Play</button><button id="step" class="button quiet" aria-label="Next recorded step">Step</button><input id="scrub" aria-label="Timeline position" type="range" min="0" max="100" value="100" step="1"><output id="position"></output><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></div>
+        <div class="filters"><label class="search"><span class="sr-only">Search events</span><input id="search" type="search" placeholder="Find a step or error…"></label><select id="status" aria-label="Filter event status"><option value="all">All statuses</option><option value="error">Errors</option><option value="success">Success</option><option value="running">Running</option><option value="skipped">Skipped</option></select><button id="jump-error" class="button quiet">First error</button></div>
+        <div class="timeline-scale" aria-hidden="true"><span>STEP / RECORDED OUTCOME</span><span>DURATION</span></div>
+        <div id="timeline" class="timeline"></div>
+        <p class="replay-note">Playback reveals recorded events. It never executes a tool or resends a request.</p>
+        <div class="observations"><h2>What the record shows</h2><div id="observations"></div></div>
+      </section>
+      <section class="inspector" aria-labelledby="inspector-title"><div class="section-heading"><h2 id="inspector-title">Step inspector</h2><span id="event-type" class="type-label"></span></div><div id="event-summary"></div>
+        <div class="tabs" role="tablist" aria-label="Event payload"><button id="tab-output" role="tab" aria-selected="true" aria-controls="payload" tabindex="0" data-tab="output">Output</button><button id="tab-input" role="tab" aria-selected="false" aria-controls="payload" tabindex="-1" data-tab="input">Input</button><button id="tab-record" role="tab" aria-selected="false" aria-controls="payload" tabindex="-1" data-tab="record">Full event</button></div>
+        <div id="payload" role="tabpanel" aria-labelledby="tab-output" tabindex="0"><pre id="payload-code"></pre></div>
+        <p class="redaction-note">Common credentials and email addresses are hidden before display. Redaction is best effort; review before sharing.</p>
+        <div class="export-actions"><button id="export-json" class="button">Export redacted JSON</button><button id="export-report" class="button">Export report</button></div>
+      </section>
+    </div>
+    <footer class="footer"><span>Built for the moment “it ran” isn’t enough.</span><a href="docs/getting-started.md" target="_blank" rel="noopener">Record your first trace ↗</a></footer>
+  </main>
+</div>
+<script type="module" src="app.js"></script>
+</body></html>

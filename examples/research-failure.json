@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "id": "demo-research",
+  "name": "Research brief · blocked source",
+  "synthetic": true,
+  "description": "A research agent gathers public information, encounters a blocked source, then produces a brief without enough citations. A synthetic failure to explore.",
+  "events": [
+    {
+      "id": "plan",
+      "name": "Plan the research",
+      "type": "model",
+      "status": "success",
+      "start_ms": 0,
+      "duration_ms": 1240,
+      "cost_usd": 0.0018,
+      "tokens": {
+        "input": 420,
+        "output": 180
+      },
+      "input": {
+        "task": "Compare three fictional solar battery products for a buying guide."
+      },
+      "output": {
+        "steps": [
+          "Read public product pages",
+          "Compare specifications",
+          "Cite each claim"
+        ]
+      },
+      "model": "example-reasoner"
+    },
+    {
+      "id": "open",
+      "name": "Read product specifications",
+      "type": "tool",
+      "status": "success",
+      "start_ms": 1300,
+      "duration_ms": 860,
+      "cost_usd": 0,
+      "input": {
+        "url": "https://example.com/solar/solstice"
+      },
+      "output": {
+        "name": "Solstice Home",
+        "capacity_kwh": 12,
+        "warranty_years": 10,
+        "source": "Synthetic product page"
+      }
+    },
+    {
+      "id": "blocked",
+      "name": "Read comparison source",
+      "type": "tool",
+      "status": "error",
+      "start_ms": 2200,
+      "duration_ms": 480,
+      "cost_usd": 0,
+      "input": {
+        "url": "https://example.com/reviews/batteries"
+      },
+      "output": {
+        "http_status": 429
+      },
+      "error": {
+        "code": "RATE_LIMIT",
+        "message": "The source returned HTTP 429. No page content was recorded."
+      }
+    },
+    {
+      "id": "retry",
+      "name": "Retry after backoff",
+      "type": "tool",
+      "status": "success",
+      "start_ms": 3900,
+      "duration_ms": 720,
+      "cost_usd": 0,
+      "retry_of": "blocked",
+      "attempt": 2,
+      "input": {
+        "url": "https://example.com/reviews/batteries",
+        "backoff_ms": 1200
+      },
+      "output": {
+        "title": "Battery comparison",
+        "available_citations": 1,
+        "warning": "Two product specifications were absent."
+      }
+    },
+    {
+      "id": "draft",
+      "name": "Write the comparison brief",
+      "type": "model",
+      "status": "success",
+      "start_ms": 4700,
+      "duration_ms": 3820,
+      "cost_usd": 0.0046,
+      "tokens": {
+        "input": 1180,
+        "output": 560
+      },
+      "model": "example-writer",
+      "input": {
+        "required_citations": 3,
+        "available_citations": 1
+      },
+      "output": {
+        "summary": "Solstice Home is a fictional product. Other comparison entries were not verified.",
+        "citation_count": 1
+      }
+    },
+    {
+      "id": "check",
+      "name": "Check citation coverage",
+      "type": "check",
+      "status": "error",
+      "start_ms": 8600,
+      "duration_ms": 90,
+      "cost_usd": 0,
+      "input": {
+        "minimum_citations": 3
+      },
+      "output": {
+        "actual_citations": 1,
+        "passed": false
+      },
+      "error": {
+        "code": "CITATION_COVERAGE",
+        "message": "Expected at least 3 independent citations; the draft contains 1. Review the incomplete source set before sharing."
+      }
+    },
+    {
+      "id": "handoff",
+      "name": "Return for human review",
+      "type": "handoff",
+      "status": "success",
+      "start_ms": 8750,
+      "duration_ms": 50,
+      "cost_usd": 0,
+      "input": {
+        "reason": "Citation check failed"
+      },
+      "output": {
+        "delivery": "Draft withheld",
+        "next_step": "Find the two missing sources; rerun the citation check."
+      }
+    }
+  ]
+}

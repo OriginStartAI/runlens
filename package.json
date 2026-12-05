@@ -1,0 +1,14 @@
+{
+  "name": "runlens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Inspect agent traces, explain failures, and share a redacted replay. Your data stays in your browser.",
+  "type": "module",
+  "scripts": {
+    "start": "python -m http.server 4178 --bind 127.0.0.1",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check app.js && node --check lib/trace.js && node --check lib/demo.js"
+  },
+  "license": "MIT",
+  "engines": { "node": ">=20" }
+}

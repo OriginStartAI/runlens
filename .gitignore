@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+private-traces/
+playwright-report/
+test-results/
+.DS_Store
+.gitnexus/
+.gitnexusignore
+.claude/
+.gitnexus
