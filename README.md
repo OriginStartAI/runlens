@@ -6,7 +6,7 @@ An agent finishes a task. A check fails. Where did the run go wrong?
 
 RunLens turns a local execution trace into a timeline you can inspect: steps, inputs, outputs, errors, retries, elapsed time, and recorded costs. Compare two runs and export a redacted debugging report.
 
-**[Open the live workbench](https://originstartai.github.io/runlens/)** · [Record your first trace](docs/getting-started.md) · [Trace format](docs/trace-format.md) · [Privacy](docs/privacy.md)
+**[Open the live workbench](https://originstartai.github.io/runlens/)** · [Record your first trace](docs/getting-started.md) · [Find the failing step](docs/find-the-failing-step.md) · [Trace format](docs/trace-format.md) · [Privacy](docs/privacy.md)
 
 ![RunLens inspecting a synthetic research task](docs/workbench.png)
 
@@ -108,6 +108,13 @@ Tests cover validation, cycles, malformed JSONL, incomplete cost reporting, para
 - [ ] Larger traces with virtualized rendering
 
 These are directions, not promises of already supported integrations. Start with a useful issue containing a **synthetic** trace. Do not submit production logs, API keys or personal data.
+
+## Related tools
+
+- [StreamScope](https://github.com/OriginStartAI/streamscope) — a local SSE fault lab for streaming failures. [Demo](https://originstartai.github.io/streamscope/).
+- [TraceSlim](https://github.com/OriginStartAI/traceslim) — turn a large run into a minimal trace that imports here.
+
+Both are independent tools; no OriginStart account or API key is needed.
 
 ## Project
 
