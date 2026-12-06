@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why a successful agent run can still contain a failed step</title>
+<meta name="description" content="A synthetic walkthrough of explicit retries and failed steps in an agent trace.">
+<link rel="canonical" href="https://originstartai.github.io/runlens/tutorials/runlens-failed-step.html">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body><main>
+<p class="crumb"><a href="../">RunLens</a> / <a href="./">Tutorials</a></p>
+
+<h1>Why a successful agent run can still contain a failed step</h1>
+<p class="lede">A run can end “successfully” and still contain an error that changed the result. The trace is where that difference becomes visible.</p>
+<a class="cta" href="https://originstartai.github.io/runlens/">Try the demo</a>
+<a class="cta" href="https://github.com/OriginStartAI/runlens">Source</a>
+
+<h2>The symptom</h2>
+<p>A support agent plans a task, reads a source, hits a blocked source, retries, then writes a summary. The final summary exists, so a status-only dashboard says “success”. In the trace, two steps are errors, and one of them has a recovery attempt.</p>
+<pre><code>plan        success
+read source error      &lt;- blocked
+retry read  success    retry_of = read source
+verify      error      &lt;- citations missing
+summary     success</code></pre>
+<p>The summary is not proof that the missing citations were handled. It is proof that a later step ran.</p>
+
+<h2>Minimal reproduction</h2>
+<p>The repository ships a synthetic fixture with 7 steps, 2 errors and 1 explicit retry. From a clean checkout:</p>
+<pre><code>git clone https://github.com/OriginStartAI/runlens
+cd runlens
+node bin/runlens.mjs validate examples/research-failure.json
+python -m http.server 4178 --bind 127.0.0.1
+# open http://127.0.0.1:4178/</code></pre>
+<p>Open the first synthetic run, click <strong>First error</strong>, then follow the retry and parent links in the inspector. Compare it with the recovered run in the same workspace.</p>
+
+<h2>Why it happens</h2>
+<p>RunLens does not infer failure from the final answer. It reads three recorded facts: each step has its own <code>status</code>, a failed step can point at the attempt that replaces it through <code>retry_of</code>, and the step that started it is recorded in <code>parent_id</code>. “Recovered” means a successful retry is explicitly linked in the trace, not that RunLens guessed a root cause.</p>
+
+<h2>How to read it</h2>
+<ol>
+<li>Filter to <code>error</code> steps. Do this before reading the final output.</li>
+<li>Open the first error and read its input, output and error payload.</li>
+<li>Follow <code>retry_of</code>: did the retry succeed, and what changed?</li>
+<li>Compare against the recovered synthetic run. The comparison is a structural diff of recorded events.</li>
+<li>Export the redacted report. Redaction is best-effort; review it before sharing.</li>
+</ol>
+
+<h2>What not to conclude</h2>
+<ul>
+<li>This is not an AI root-cause analysis. A missing or wrong link means RunLens cannot show that relationship.</li>
+<li>RunLens does not rerun tools or call a model; replay is recorded data.</li>
+<li>“Recovered” is not proof the output is correct. It only says a retry is explicitly recorded as successful.</li>
+</ul>
+
+<h2>Exact assets</h2>
+<p>Fixture: <a href="https://github.com/OriginStartAI/runlens/blob/main/examples/research-failure.json">examples/research-failure.json</a> (3,779 bytes, synthetic). Input format: <a href="https://github.com/OriginStartAI/runlens/blob/main/docs/trace-format.md">v1 trace format</a>. Demo: <a href="https://originstartai.github.io/runlens/">originstartai.github.io/runlens</a>. No account or key is required.</p>
+
+<div class="meta">Synthetic data only. Part of the OriginStartAI open-source tools. <a href="https://github.com/OriginStartAI/runlens">Source</a>.</div>
+</main></body></html>

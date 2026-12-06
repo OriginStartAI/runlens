@@ -6,7 +6,7 @@ An agent finishes a task. A check fails. Where did the run go wrong?
 
 RunLens turns a local execution trace into a timeline you can inspect: steps, inputs, outputs, errors, retries, elapsed time, and recorded costs. Compare two runs and export a redacted debugging report.
 
-**[Open the live workbench](https://originstartai.github.io/runlens/)** · [Record your first trace](docs/getting-started.md) · [Find the failing step](docs/find-the-failing-step.md) · [Trace format](docs/trace-format.md) · [Privacy](docs/privacy.md)
+**[Open the live workbench](https://originstartai.github.io/runlens/)** · [Tutorials](https://originstartai.github.io/runlens/tutorials/) · [Record your first trace](docs/getting-started.md) · [Find the failing step](docs/find-the-failing-step.md) · [Trace format](docs/trace-format.md) · [Privacy](docs/privacy.md)
 
 ![RunLens inspecting a synthetic research task](docs/workbench.png)
 

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn a synthetic trace into a smaller reproducible bug report</title>
+<meta name="description" content="Keep one error, its ancestors and explicit retry chains; measure the reduction instead of guessing.">
+<link rel="canonical" href="https://originstartai.github.io/runlens/tutorials/traceslim-minimal-trace.html">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body><main>
+<p class="crumb"><a href="../">RunLens</a> / <a href="./">Tutorials</a></p>
+
+<h1>Turn a synthetic trace into a smaller reproducible bug report</h1>
+<p class="lede">A giant trace is a poor bug report. TraceSlim keeps a selected error, its parent ancestors and explicit retry chains, then exports a smaller RunLens v1 run.</p>
+<a class="cta" href="https://github.com/OriginStartAI/traceslim">Source</a>
+<a class="cta" href="https://originstartai.github.io/runlens/">Inspect in RunLens</a>
+
+<h2>Minimal reproduction</h2>
+<pre><code>git clone https://github.com/OriginStartAI/traceslim
+cd traceslim
+node bin/traceslim.mjs examples/synthetic-run.json --failed-id fetch --out minimal.json
+node bin/traceslim.mjs examples/synthetic-run.json --first-error --out minimal.json</code></pre>
+<p>The shipped synthetic fixture has 6 events and 1,502 bytes. Keeping the failed <code>fetch</code> yields 3 events and 1,027 bytes: <strong>6 → 3 events (31.6% smaller)</strong>. The tool reports <code>kept: 3, removed: 3, redactions: 0</code>. These numbers are from this fixture; they are not a claim about production traces.</p>
+
+<h2>What is kept</h2>
+<ul>
+<li>The target error and its <code>parent_id</code> ancestors, recursively.</li>
+<li>Every explicit <code>retry_of</code> link in both directions, plus those events’ ancestors.</li>
+<li>Original event ids; nothing is rewritten except best-effort redaction.</li>
+</ul>
+
+<h2>Cross-tool check</h2>
+<p>A synthetic StreamScope RunLens-v1 export (4 events, 1,736 bytes) was reduced to 1 event / 854 bytes, then imported into RunLens. The import showed 1 step and no console errors. The original export hash did not change. This proves the chain works for that fixture; a 1-event error is not a rich story, so use a larger trace when demonstrating investigation.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>This is <strong>not causal minimality</strong>. Only explicit links are followed; hidden dependencies are not guessed.</li>
+<li>Redaction is best-effort. Review the output before sharing; it cannot find every secret or personal identifier.</li>
+<li>Input limits: 10 MB and 5,000 events. Duplicate ids, dangling references, cycles, a missing target or a non-error target exit with a clear error and write nothing.</li>
+<li>The CLI never executes commands from the trace.</li>
+</ul>
+
+<h2>Exact assets</h2>
+<p>Fixture: <a href="https://github.com/OriginStartAI/traceslim/blob/main/examples/synthetic-run.json">examples/synthetic-run.json</a> (1,502 bytes, synthetic). Tutorial source: <a href="https://github.com/OriginStartAI/traceslim/blob/main/docs/trace-to-minimal.md">docs/trace-to-minimal.md</a>. Compatible format: <a href="https://github.com/OriginStartAI/runlens/blob/main/docs/trace-format.md">RunLens v1</a>.</p>
+
+<div class="meta">Synthetic data only. Part of the OriginStartAI open-source tools. <a href="https://github.com/OriginStartAI/runlens">Source</a>.</div>
+</main></body></html>
