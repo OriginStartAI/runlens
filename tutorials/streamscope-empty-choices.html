@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why choices[0] crashes at the end of an OpenAI-style stream</title>
+<meta name="description" content="A synthetic reproduction of a usage-only empty choices chunk and a defensive parser.">
+<link rel="canonical" href="https://originstartai.github.io/runlens/tutorials/streamscope-empty-choices.html">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body><main>
+<p class="crumb"><a href="../">RunLens</a> / <a href="./">Tutorials</a></p>
+
+<h1>Why <code>choices[0]</code> crashes at the end of an OpenAI-style stream</h1>
+<p class="lede">Most chunks contain text. The final chunk may contain only usage, with an empty <code>choices</code> array. A parser that assumes <code>choices[0]</code> exists breaks exactly once.</p>
+<a class="cta" href="https://originstartai.github.io/streamscope/">Break the stream</a>
+<a class="cta" href="https://github.com/OriginStartAI/streamscope">Source</a>
+
+<h2>Minimal reproduction</h2>
+<ol>
+<li>Open the StreamScope demo and choose <strong>Usage-only empty choices</strong>.</li>
+<li>Press <strong>Play</strong>. The event list shows a normal text delta and then a chunk shaped like <code>{"choices":[],"usage":{...}}</code>.</li>
+<li>The built-in parser continues; the naive loop below throws on that chunk.</li>
+</ol>
+<pre><code>for (const chunk of chunks) {
+  const text = chunk.choices[0].delta.content; // TypeError on usage-only
+  output += text;
+}</code></pre>
+<p>This is a general boundary, not a claim that every SDK or provider emits the same final chunk.</p>
+
+<h2>Why it happens</h2>
+<p>An OpenAI-style stream type often allows <code>choices</code> to be an array. An empty array is valid JSON and valid for a usage-only chunk, but <code>[0]</code> is <code>undefined</code>. The failure is in the client’s assumption, not in the transport. A second, related failure is an unterminated event: a trailing block without a blank line must not be dispatched as complete.</p>
+
+<h2>Defensive parser</h2>
+<pre><code>const delta = chunk.choices?.[0]?.delta;
+if (typeof delta?.content === "string") {
+  output += delta.content;
+}</code></pre>
+<p>Also handle multi-line <code>data:</code>, CRLF, a missing <code>[DONE]</code>, an <code>event: error</code> block, and a truncated final event. StreamScope keeps the trailing block in a <strong>pending buffer</strong> and shows it separately; <code>parseSseWithPending(text)</code> returns <code>{ events, pending }</code>.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>Timings in the demo are simulated by a virtual clock, not measured network latency.</li>
+<li>All scenarios are synthetic; no customer prompts or keys are included.</li>
+<li>No API proxy, browser capture or vendor-log adapter is implemented.</li>
+<li>The empty-choices case is one general boundary; it does not describe every provider’s protocol.</li>
+</ul>
+
+<h2>Exact assets</h2>
+<p>Fixture/tests: <a href="https://github.com/OriginStartAI/streamscope/blob/main/tests/core.test.mjs">tests/core.test.mjs</a>. Tutorial source: <a href="https://github.com/OriginStartAI/streamscope/blob/main/docs/empty-choices.md">docs/empty-choices.md</a>. Demo: <a href="https://originstartai.github.io/streamscope/">originstartai.github.io/streamscope</a>. No account or key is required.</p>
+
+<div class="meta">Synthetic data only. Part of the OriginStartAI open-source tools. <a href="https://github.com/OriginStartAI/runlens">Source</a>.</div>
+</main></body></html>
