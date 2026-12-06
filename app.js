@@ -115,7 +115,21 @@ $('search').addEventListener('input',renderTimeline);$('status').addEventListene
 $('compare').addEventListener('change',e=>{state.comparison=e.target.value;renderComparison();});
 $('scrub').addEventListener('input',e=>{stop();state.cursor=Number(e.target.value);const seen=current().events.filter(e=>e.start_ms<=state.cursor);if(seen.length)state.selected=seen.at(-1).id;renderTimeline();renderInspector();});
 $('step').addEventListener('click',()=>{stop();const next=current().events.find(e=>e.start_ms>state.cursor);state.cursor=next?next.start_ms:summarize(current()).duration;if(next)state.selected=next.id;renderTimeline();renderInspector();});
-$('jump-error').addEventListener('click',()=>{stop();state.cursor=Infinity;selectEvent(current().events.find(e=>e.status==='error').id);});
+function jumpToFirstError(){
+  stop();
+  let run=current();
+  if(!run.events.some(event=>event.status==='error')){
+    const index=state.runs.findIndex(candidate=>candidate.events.some(event=>event.status==='error'));
+    if(index<0){report('No error event in the loaded runs.',true);return;}
+    chooseRun(index);run=current();
+  }
+  state.cursor=Infinity;
+  const error=run.events.find(event=>event.status==='error');
+  selectEvent(error.id);
+  report(`First error: ${error.name}. Parent and retry links are in the inspector.`);
+}
+$('jump-error').addEventListener('click',jumpToFirstError);
+$('start-failure').addEventListener('click',jumpToFirstError);
 $('play').addEventListener('click',()=>{
   if(state.playing){stop();return;}
   const duration=summarize(current()).duration;if(state.cursor===Infinity||state.cursor>=duration)state.cursor=0;
